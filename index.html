@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Тренажёр по электробезопасности</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 10px;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    padding: 20px;
+    width: 100%;
+  }
+  h1 { color: #1e3c72; text-align: center; margin-bottom: 20px; font-size: 1.8em; word-wrap: break-word; }
+  h2 { color: #2a5298; margin-bottom: 15px; font-size: 1.3em; }
+  h3 { color: #1e3c72; margin: 15px 0 10px; font-size: 1.1em; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .btn {
+    background: #2a5298;
+    color: #fff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 4px;
+    transition: background 0.2s;
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover, .btn:active { background: #1e3c72; }
+  .btn-secondary { background: #6c757d; }
+  .btn-secondary:hover, .btn-secondary:active { background: #545b62; }
+  .btn-success { background: #28a745; }
+  .btn-success:hover, .btn-success:active { background: #218838; }
+  .btn-info { background: #17a2b8; }
+  .btn-info:hover, .btn-info:active { background: #138496; }
+  .btn-warning { background: #ffc107; color: #333; }
+  .btn-warning:hover, .btn-warning:active { background: #e0a800; }
+  .ticket-badge {
+    display: inline-block;
+    background: #ffc107;
+    color: #333;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 15px 0;
+    padding: 12px;
+    background: #f8f9fa;
+    border-left: 4px solid #2a5298;
+    border-radius: 4px;
+    word-wrap: break-word;
+  }
+  .options { list-style: none; margin: 15px 0; }
+  .options li {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f1f3f5;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+  }
+  .options li strong { color: #2a5298; margin-right: 8px; }
+  .answer-input {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    margin: 15px 0;
+    min-height: 48px;
+  }
+  .answer-input:focus { outline: none; border-color: #2a5298; }
+  .feedback {
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    display: none;
+  }
+  .feedback.correct { background: #d4edda; border-left: 4px solid #28a745; display: block; }
+  .feedback.wrong { background: #f8d7da; border-left: 4px solid #dc3545; display: block; }
+  .feedback h3 { margin-bottom: 8px; }
+  .norm {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-style: italic;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+  .explanation {
+    background: #e7f3ff;
+    border-left: 4px solid #2a5298;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+  .progress {
+    background: #e9ecef;
+    height: 8px;
+    border-radius: 4px;
+    margin: 15px 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: #28a745;
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .stats {
+    text-align: center;
+    padding: 20px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .stat-box {
+    display: inline-block;
+    padding: 15px 20px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    min-width: 120px;
+    flex: 1 1 120px;
+    max-width: 200px;
+  }
+  .stat-correct { background: #28a745; }
+  .stat-wrong { background: #dc3545; }
+  .stat-total { background: #2a5298; }
+  .mode-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0; }
+  .ticket-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 20px 0; }
+  .ticket-row { 
+    display: flex; 
+    gap: 8px; 
+    width: 100%;
+    max-width: 400px;
+    justify-content: center;
+  }
+  .ticket-row .btn { flex: 1; min-width: 0; }
+  
+  /* Стили для раздела нормативных документов */
+  .doc-card {
+    background: #f8f9fa;
+    border-left: 5px solid #2a5298;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .doc-card h3 {
+    color: #1e3c72;
+    margin-bottom: 10px;
+    font-size: 16px;
+    word-wrap: break-word;
+  }
+  .doc-card .doc-number {
+    display: inline-block;
+    background: #2a5298;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-right: 8px;
+    margin-bottom: 5px;
+  }
+  .doc-card .doc-topic {
+    color: #28a745;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .doc-card p {
+    line-height: 1.6;
+    margin: 8px 0;
+    color: #444;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+  .doc-card ul {
+    margin: 10px 0 10px 20px;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .doc-card ul li {
+    margin: 5px 0;
+  }
+  
+  /* Стили для обучающего материала */
+  .learning-card {
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 20px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .learning-card h3 {
+    color: #1e3c72;
+    border-bottom: 3px solid #ffc107;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-size: 18px;
+  }
+  .learning-section {
+    background: #f8f9fa;
+    border-left: 4px solid #2a5298;
+    padding: 12px;
+    margin: 15px 0;
+    border-radius: 4px;
+  }
+  .learning-section h4 {
+    color: #2a5298;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .learning-section p {
+    line-height: 1.7;
+    margin: 8px 0;
+    color: #444;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+  .learning-section ul, .learning-section ol {
+    margin: 10px 0 10px 20px;
+    font-size: 14px;
+  }
+  .learning-section .key-point {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .learning-section .tip {
+    background: #d4edda;
+    border-left: 4px solid #28a745;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .learning-section .warning {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  
+  /* Футер с информацией о разработчике */
+  .footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 20px 10px;
+    border-top: 2px solid #e9ecef;
+    color: #6c757d;
+    font-size: 13px;
+  }
+  .footer .developer {
+    font-weight: bold;
+    color: #2a5298;
+    display: block;
+    margin-bottom: 5px;
+  }
+  .footer .year {
+    color: #999;
+    font-size: 11px;
+  }
+
+  /* АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ */
+  @media (max-width: 768px) {
+    body {
+      padding: 5px;
+      font-size: 15px;
+    }
+    .container {
+      padding: 15px;
+      border-radius: 12px;
+    }
+    h1 {
+      font-size: 1.4em;
+      margin-bottom: 15px;
+    }
+    h2 {
+      font-size: 1.15em;
+    }
+    .btn {
+      padding: 12px 16px;
+      font-size: 14px;
+      width: 100%;
+      margin: 4px 0;
+    }
+    .mode-buttons {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .mode-buttons .btn {
+      width: 100%;
+    }
+    .ticket-row {
+      flex-direction: column;
+      max-width: 100%;
+    }
+    .ticket-row .btn {
+      width: 100%;
+    }
+    .question-text {
+      font-size: 15px;
+      padding: 10px;
+    }
+    .options li {
+      font-size: 13px;
+      padding: 10px;
+    }
+    .answer-input {
+      font-size: 16px; /* 16px — чтобы iOS не зумил при фокусе */
+      padding: 12px;
+    }
+    .norm, .explanation {
+      font-size: 13px;
+      padding: 10px;
+    }
+    .stat-box {
+      padding: 12px 15px;
+      font-size: 14px;
+      min-width: 100px;
+    }
+    .doc-card {
+      padding: 12px;
+    }
+    .doc-card h3 {
+      font-size: 15px;
+    }
+    .doc-card p, .doc-card ul {
+      font-size: 13px;
+    }
+    .learning-card {
+      padding: 12px;
+    }
+    .learning-card h3 {
+      font-size: 16px;
+    }
+    .learning-section p, .learning-section ul, .learning-section ol {
+      font-size: 13px;
+    }
+    .learning-section .key-point, .learning-section .tip, .learning-section .warning {
+      font-size: 13px;
+    }
+    .footer {
+      font-size: 12px;
+      padding: 15px 5px;
+    }
+  }
+
+  /* Очень маленькие экраны */
+  @media (max-width: 360px) {
+    .container {
+      padding: 10px;
+    }
+    h1 {
+      font-size: 1.2em;
+    }
+    .btn {
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+    .question-text {
+      font-size: 14px;
+    }
+    .options li {
+      font-size: 12px;
+    }
+  }
+
+  /* Альбомная ориентация на мобильных */
+  @media (max-height: 500px) and (orientation: landscape) {
+    body {
+      padding: 5px;
+    }
+    .container {
+      padding: 10px;
+    }
+    h1 {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+    }
+  }
+
+  /* Тёмный режим (опционально) */
+  @media (prefers-color-scheme: dark) {
+    /* Можно добавить тёмную тему при желании */
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Стартовый экран -->
+  <div id="start-screen" class="screen active">
+    <h1>🔌 Тренажёр по электробезопасности</h1>
+    <p style="text-align:center; margin-bottom:20px; color:#555; font-size:14px;">
+      Подготовка к экзамену ЭБ (непромышленные потребители)
+    </p>
+    <h2>Выберите режим тренировки:</h2>
+    <div class="ticket-buttons">
+      <div class="ticket-row">
+        <button class="btn" onclick="startTest('ticket', 1)">Билет №1</button>
+        <button class="btn btn-warning" onclick="showLearning(1)">📖 Обучение</button>
+      </div>
+      <div class="ticket-row">
+        <button class="btn" onclick="startTest('ticket', 2)">Билет №2</button>
+        <button class="btn btn-warning" onclick="showLearning(2)">📖 Обучение</button>
+      </div>
+      <div class="ticket-row">
+        <button class="btn" onclick="startTest('ticket', 3)">Билет №3</button>
+        <button class="btn btn-warning" onclick="showLearning(3)">📖 Обучение</button>
+      </div>
+      <div class="ticket-row">
+        <button class="btn" onclick="startTest('ticket', 4)">Билет №4</button>
+        <button class="btn btn-warning" onclick="showLearning(4)">📖 Обучение</button>
+      </div>
+      <div class="ticket-row">
+        <button class="btn" onclick="startTest('ticket', 5)">Билет №5</button>
+        <button class="btn btn-warning" onclick="showLearning(5)">📖 Обучение</button>
+      </div>
+    </div>
+    <div class="mode-buttons">
+      <button class="btn btn-success" onclick="startTest('random', 0)">🎲 Все вопросы вразброс</button>
+      <button class="btn btn-info" onclick="showScreen('docs-screen')">📚 Нормативные документы</button>
+    </div>
+    <p style="text-align:center; margin-top:20px; color:#777; font-size:13px;">
+      Всего в базе: 50 вопросов из 5 билетов
+    </p>
+  </div>
+
+  <!-- Экран теста -->
+  <div id="test-screen" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:5px;">
+      <span class="ticket-badge" id="ticket-label">Билет №1</span>
+      <span id="question-counter" style="color:#666; font-size:14px;">Вопрос 1 из 10</span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    
+    <div class="question-text" id="question-text"></div>
+    <ul class="options" id="options-list"></ul>
+    
+    <input type="text" class="answer-input" id="answer-input" 
+           placeholder="Введите номер ответа (1, 2, 3...)" autocomplete="off" inputmode="numeric">
+    
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button class="btn" onclick="checkAnswer()" style="flex:1; min-width:120px;">Проверить</button>
+      <button class="btn btn-secondary" onclick="nextQuestion()" id="next-btn" style="display:none; flex:1; min-width:120px;">Далее →</button>
+      <button class="btn btn-secondary" onclick="backToStart()" style="flex:1; min-width:120px;">В меню</button>
+    </div>
+    
+    <div class="feedback" id="feedback">
+      <h3 id="feedback-title"></h3>
+      <div class="norm" id="norm-text"></div>
+      <div class="explanation" id="explanation-text"></div>
+    </div>
+  </div>
+
+  <!-- Экран результатов -->
+  <div id="result-screen" class="screen">
+    <h1>📊 Результаты теста</h1>
+    <div class="stats">
+      <div class="stat-box stat-correct">
+        ✅ Верно<br><span id="correct-count" style="font-size:28px;">0</span>
+      </div>
+      <div class="stat-box stat-wrong">
+        ❌ Неверно<br><span id="wrong-count" style="font-size:28px;">0</span>
+      </div>
+      <div class="stat-box stat-total">
+        📝 Всего<br><span id="total-count" style="font-size:28px;">0</span>
+      </div>
+    </div>
+    <div id="result-message" style="text-align:center; font-size:16px; margin:20px 0; padding:15px; background:#f8f9fa; border-radius:8px; word-wrap:break-word;"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+      <button class="btn btn-success" onclick="backToStart()" style="flex:1; min-width:150px;">🔄 Пройти ещё раз</button>
+      <button class="btn btn-secondary" onclick="window.close()" style="flex:1; min-width:150px;">Закончить</button>
+    </div>
+  </div>
+
+  <!-- Экран обучения -->
+  <div id="learning-screen" class="screen">
+    <div id="learning-content"></div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="backToStart()" style="width:100%; max-width:300px;">← Назад в меню</button>
+    </div>
+  </div>
+
+  <!-- Экран нормативных документов -->
+  <div id="docs-screen" class="screen">
+    <h1>📚 Нормативные документы</h1>
+    <p style="text-align:center; margin-bottom:20px; color:#555; font-size:14px;">
+      Список документов, знание которых необходимо для успешного прохождения тестов по электробезопасности
+    </p>
+
+    <!-- Документ 1 -->
+    <div class="doc-card">
+      <h3><span class="doc-number">Документ №1</span> Правила по охране труда при эксплуатации электроустановок (ПОТЭУ)</h3>
+      <div class="doc-topic">📋 Приказ Минтруда России от 15.12.2020 № 903н</div>
+      <p><strong>Что это:</strong> Основной документ по охране труда для всех, кто работает с электроустановками.</p>
+      <p><strong>Какие темы охватывает в тестах:</strong></p>
+      <ul>
+        <li>Требования к персоналу и присвоение групп по электробезопасности</li>
+        <li>Наряд-допуск, распоряжение, работы в порядке текущей эксплуатации</li>
+        <li>Порядок хранения и выдачи ключей от электроустановок</li>
+        <li>Запрещающие плакаты и средства защиты</li>
+        <li>Допуск к работам, целевой инструктаж</li>
+        <li>Обслуживание аккумуляторных батарей</li>
+        <li>Работы на воздушных линиях и с телескопической вышки</li>
+        <li>Действия при несчастных случаях</li>
+      </ul>
+      <p><strong>Сколько вопросов в тестах:</strong> около 34 вопросов из общей базы</p>
+    </div>
+
+    <!-- Документ 2 -->
+    <div class="doc-card">
+      <h3><span class="doc-number">Документ №2</span> Правила технической эксплуатации электроустановок потребителей (ПТЭЭП)</h3>
+      <div class="doc-topic">📋 Приказ Минэнерго России от 12.08.2022 № 811</div>
+      <p><strong>Что это:</strong> Правила, регулирующие техническую эксплуатацию электроустановок у потребителей электроэнергии.</p>
+      <p><strong>Какие темы охватывает в тестах:</strong></p>
+      <ul>
+        <li>Определения терминов: электропроводка, электроустановка, электросварочная и электротермическая установка, блокировка</li>
+        <li>Обязанности потребителя по содержанию электроустановок</li>
+        <li>Подготовка и подтверждение готовности персонала</li>
+        <li>Учёт, расследование и анализ причин аварий</li>
+        <li>Ответственный за электрохозяйство и его заместитель</li>
+        <li>Проверка знаний работников</li>
+      </ul>
+      <p><strong>Сколько вопросов в тестах:</strong> около 20 вопросов из общей базы</p>
+    </div>
+
+    <!-- Документ 3 -->
+    <div class="doc-card">
+      <h3><span class="doc-number">Документ №3</span> Правила устройства электроустановок (ПУЭ)</h3>
+      <div class="doc-topic">📋 Издание 7-е (действующая редакция)</div>
+      <p><strong>Что это:</strong> «Библия» электрика. Документ, регламентирующий требования к устройству электроустановок.</p>
+      <p><strong>Какие темы охватывает в тестах:</strong></p>
+      <ul>
+        <li>Классификация помещений по опасности поражения электрическим током</li>
+        <li>Определения: электроприёмник, потребитель электрической энергии</li>
+        <li>Защита от прямого и косвенного прикосновения</li>
+        <li>Заземлители: естественные и искусственные</li>
+        <li>Аварийное освещение (освещение безопасности и эвакуационное)</li>
+      </ul>
+      <p><strong>Сколько вопросов в тестах:</strong> около 15 вопросов из общей базы</p>
+    </div>
+
+    <!-- Документ 4 -->
+    <div class="doc-card">
+      <h3><span class="doc-number">Документ №4</span> Правила работы с персоналом в организациях электроэнергетики</h3>
+      <div class="doc-topic">📋 Приказ Минэнерго России от 22.09.2020 № 796</div>
+      <p><strong>Что это:</strong> Документ, регулирующий все вопросы работы с персоналом.</p>
+      <p><strong>Какие темы охватывает в тестах:</strong></p>
+      <ul>
+        <li>Утверждение порядка работы с персоналом</li>
+        <li>Категории персонала</li>
+        <li>Подготовка по новой должности</li>
+        <li>Фиксация результатов проверки знаний</li>
+        <li>Периодичность проверки знаний</li>
+      </ul>
+      <p><strong>Сколько вопросов в тестах:</strong> около 3 вопросов из общей базы</p>
+    </div>
+
+    <!-- Документ 5 -->
+    <div class="doc-card">
+      <h3><span class="doc-number">Документ №5</span> Об оказании первой помощи пострадавшим</h3>
+      <div class="doc-topic">📋 Приказ Минздрава России от 04.05.2012 № 477н</div>
+      <p><strong>Что это:</strong> Документ, определяющий перечень мероприятий по оказанию первой помощи.</p>
+      <p><strong>Какие темы охватывает в тестах:</strong></p>
+      <ul>
+        <li>Перечень состояний, при которых оказывается первая помощь</li>
+        <li>Последовательность действий</li>
+        <li>Сердечно-лёгочная реанимация (СЛР)</li>
+        <li>Восстановление проходимости дыхательных путей</li>
+        <li>Остановка наружного кровотечения</li>
+        <li>Что НЕ входит в первую помощь</li>
+      </ul>
+      <p><strong>Сколько вопросов в тестах:</strong> около 9 вопросов из общей базы</p>
+    </div>
+
+    <!-- Общие рекомендации -->
+    <div class="doc-card" style="border-left-color: #28a745; background: #e8f5e9;">
+      <h3>💡 Общие рекомендации по подготовке</h3>
+      <p><strong>1.</strong> Начните с изучения <strong>ПУЭ</strong> (главы 1.1 и 1.7) — там много определений.</p>
+      <p><strong>2.</strong> Затем изучите <strong>ПОТЭУ (Приказ № 903н)</strong> — это самый объёмный документ.</p>
+      <p><strong>3.</strong> Обязательно разберите <strong>Приказ № 477н</strong> по первой помощи.</p>
+      <p><strong>4.</strong> Пройдите все билеты в тренажёре по порядку, затем — режим «вразброс».</p>
+      <p><strong>5.</strong> Обращайте внимание на <strong>ключевые слова</strong> в вопросах.</p>
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="backToStart()" style="width:100%; max-width:300px;">← Назад в меню</button>
+    </div>
+  </div>
+
+  <!-- Футер с информацией о разработчике -->
+  <div class="footer">
+    <div>Разработчик:</div>
+    <div class="developer">Андрианов Сергей Владимирович</div>
+    <div class="year">© 2026 | Тренажёр по электробезопасности для непромышленных потребителей</div>
+  </div>
+
+</div>
+
+<script>
+// Функции объявлены ДО использования в HTML через onclick
+function startTest(mode, ticketNum) {
+  if (mode === 'ticket') {
+    currentQuestions = questions.filter(q => q.ticket === ticketNum);
+  } else {
+    currentQuestions = [...questions].sort(() => Math.random() - 0.5);
+  }
+  currentIndex = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  showScreen('test-screen');
+  showQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showLearning(ticketNum) {
+  const learningContent = document.getElementById('learning-content');
+  learningContent.innerHTML = learningMaterials[ticketNum];
+  showScreen('learning-screen');
+}
+
+function showQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  document.getElementById('ticket-label').textContent = `Билет №${q.ticket}`;
+  document.getElementById('question-counter').textContent = `Вопрос ${currentIndex + 1} из ${currentQuestions.length}`;
+  document.getElementById('progress-bar').style.width = `${(currentIndex / currentQuestions.length) * 100}%`;
+  document.getElementById('question-text').textContent = q.question;
+  
+  const optionsList = document.getElementById('options-list');
+  optionsList.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${i + 1}.</strong> ${opt}`;
+    optionsList.appendChild(li);
+  });
+  
+  document.getElementById('answer-input').value = '';
+  document.getElementById('answer-input').disabled = false;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('answer-input').focus();
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const input = document.getElementById('answer-input').value.trim();
+  const q = currentQuestions[currentIndex];
+  
+  let userAnswer;
+  if (/^[1-9]$/.test(input)) {
+    userAnswer = parseInt(input);
+  } else if (/^[а-яА-Я]$/.test(input)) {
+    const letters = 'абвгдежзик';
+    userAnswer = letters.indexOf(input.toLowerCase()) + 1;
+  } else {
+    alert('Введите номер ответа цифрой (1, 2, 3...) или буквой (а, б, в...)');
+    return;
+  }
+  
+  answered = true;
+  const feedback = document.getElementById('feedback');
+  const feedbackTitle = document.getElementById('feedback-title');
+  
+  if (userAnswer === q.correct) {
+    correctCount++;
+    feedback.className = 'feedback correct';
+    feedbackTitle.textContent = '✅ Правильно!';
+  } else {
+    wrongCount++;
+    feedback.className = 'feedback wrong';
+    feedbackTitle.textContent = `❌ Неверно. Правильный ответ: ${q.correct}`;
+  }
+  
+  document.getElementById('norm-text').innerHTML = `<strong>📚 Нормативный документ:</strong><br>${q.norm}`;
+  document.getElementById('explanation-text').innerHTML = `<strong>💡 Пояснение:</strong><br>${q.explanation}`;
+  
+  document.getElementById('answer-input').disabled = true;
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  showScreen('result-screen');
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('wrong-count').textContent = wrongCount;
+  document.getElementById('total-count').textContent = currentQuestions.length;
+  
+  const percent = Math.round((correctCount / currentQuestions.length) * 100);
+  let message = '';
+  if (percent === 100) message = '🏆 Превосходно! Все ответы верные!';
+  else if (percent >= 80) message = '👍 Отличный результат! Вы хорошо подготовлены.';
+  else if (percent >= 60) message = '📖 Неплохо, но есть над чем поработать.';
+  else message = '📚 Рекомендуется повторить материал и пройти тест ещё раз.';
+  
+  document.getElementById('result-message').innerHTML = `${message}<br><br>Процент правильных ответов: <strong>${percent}%</strong>`;
+}
+
+function backToStart() {
+  showScreen('start-screen');
+}
+
+// Обучающие материалы для каждого билета
+const learningMaterials = {
+  1: `
+    <h1>📖 Обучение: Билет №1</h1>
+    <div class="learning-card">
+      <h3>🎯 Ключевые темы билета</h3>
+      <p>Этот билет охватывает базовые вопросы охраны труда и технической эксплуатации электроустановок.</p>
+      
+      <div class="learning-section">
+        <h4>1. Снятие напряжения при несчастных случаях</h4>
+        <p><strong>Главное правило:</strong> При несчастных случаях напряжение должно быть снято <strong>немедленно без предварительного разрешения</strong> оперативного персонала.</p>
+        <div class="key-point">💡 Логика: Жизнь человека в приоритете. Сначала обесточиваем, спасаем, потом докладываем.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 3.8 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>2. Порядок хранения и выдачи ключей</h4>
+        <p>Ключи должны быть пронумерованы и храниться в запираемом ящике. Один комплект — запасной.</p>
+        <div class="warning">⚠️ Важно: Возврат ключей должен происходить <strong>сразу после окончания работ</strong>, а не растягиваться на три дня.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 3.13 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>3. Запрещающие плакаты</h4>
+        <div class="key-point">🚫 <strong>«Не включать! Работают люди»</strong> — на приводах коммутационных аппаратов.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 18.1 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>4. Обслуживание аккумуляторных батарей</h4>
+        <div class="tip">💡 Запомните: "Специально обученный персонал + III группа"</div>
+        <p><strong>Нормативный документ:</strong> Пункт 35.12 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>5. Возрастные ограничения для III группы</h4>
+        <div class="key-point">📅 Только по достижении <strong>18-летнего возраста</strong></div>
+        <p><strong>Нормативный документ:</strong> Пункт 2.3 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>6. Стаж для перехода с III на IV группу</h4>
+        <p>Для работника с высшим профильным образованием:</p>
+        <div class="key-point">📅 <strong>2 месяца</strong> в предыдущей группе</div>
+        <p><strong>Нормативный документ:</strong> Приложение № 1 к Приказу Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>7. Электропроводка</h4>
+        <div class="tip">💡 Электропроводка бывает открытой (по стене) и скрытой (внутри стены). Определение охватывает оба варианта.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>8. Электросварочные установки</h4>
+        <div class="key-point">💡 Ключевые слова: «плавление», «сварка, наплавка, резка».</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>9. Классификация помещений по опасности</h4>
+        <ol>
+          <li>Без повышенной опасности</li>
+          <li>С повышенной опасностью</li>
+          <li>Особо опасные</li>
+        </ol>
+        <div class="warning">⚠️ Не бывает «неопасных» или «малоопасных» помещений.</div>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.1, пункт 1.1.13</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>10. Утверждение порядка работы с персоналом</h4>
+        <div class="tip">💡 Утверждает <strong>руководитель организации</strong> (или уполномоченное им лицо).</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+    </div>
+  `,
+  
+  2: `
+    <h1>📖 Обучение: Билет №2</h1>
+    <div class="learning-card">
+      <h3>🎯 Ключевые темы билета</h3>
+      <p>Этот билет фокусируется на наряд-допуске, определениях терминов и технических аспектах.</p>
+      
+      <div class="learning-section">
+        <h4>1. Наряд-допуск</h4>
+        <p>Определяет: содержание, место, время, условия безопасности, состав бригады и ответственных.</p>
+        <div class="key-point">💡 Наряд-допуск — самый строгий документ. Отвечает на все вопросы: что, где, когда, как, кто.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 4.1 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>2. Количество экземпляров наряда-допуска</h4>
+        <p><strong>По умолчанию:</strong> 2 экземпляра</p>
+        <p><strong>При передаче по телефону/радио:</strong> 3 экземпляра</p>
+        <p><strong>Нормативный документ:</strong> Пункт 6.1 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>3. Учёт работ по нарядам-допускам</h4>
+        <div class="key-point">📔 В <strong>журнале учета работ по нарядам-допускам и распоряжениям</strong></div>
+        <p><strong>Нормативный документ:</strong> Пункт 6.22 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>4. Подтверждение целевого инструктажа</h4>
+        <div class="tip">💡 <strong>Подписи членов бригады</strong> в таблицах регистрации целевых инструктажей.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 5.10 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>5. Ключи от электроустановок без местного оперативного персонала</h4>
+        <div class="key-point">🔑 У <strong>административно-технического персонала</strong></div>
+        <p><strong>Нормативный документ:</strong> Пункт 3.13 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>6. Электроустановка</h4>
+        <p>Комплекс оборудования, устройств, зданий и сооружений для производства, преобразования, передачи, накопления, распределения или потребления электрической энергии.</p>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>7. Электротермические установки</h4>
+        <div class="tip">💡 «Термические» = тепло и нагрев изделий.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>8. Блокировка электротехнического изделия</h4>
+        <div class="key-point">💡 Предупреждение недопустимых состояний <strong>ИЛИ</strong> исключение доступа к частям под напряжением.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>9. Электроприёмник</h4>
+        <div class="tip">💡 Аппарат, агрегат для <strong>преобразования электрической энергии в другой вид энергии</strong>.</div>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.1, пункт 1.1.8</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>10. Утверждение порядка работы с персоналом</h4>
+        <div class="key-point">💡 Утверждает <strong>руководитель организации</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+    </div>
+  `,
+  
+  3: `
+    <h1>📖 Обучение: Билет №3</h1>
+    <div class="learning-card">
+      <h3>🎯 Ключевые темы билета</h3>
+      <p>Этот билет охватывает вопросы документации, определений терминов из ПУЭ и первой помощи.</p>
+      
+      <div class="learning-section">
+        <h4>1. Уничтожение нарядов-допусков</h4>
+        <div class="key-point">📅 Хранятся <strong>30 суток</strong> после окончания работ.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 6.24 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>2. Учёт работ по нарядам-допускам</h4>
+        <p>В журнале учета работ по нарядам-допускам и распоряжениям.</p>
+        <p><strong>Нормативный документ:</strong> Пункт 6.22 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>3. Требования к ведению журнала учёта</h4>
+        <div class="tip">💡 Главное — фиксация факта допуска в оперативном документе.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 6.22 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>4. Обязанности по содержанию электроустановок</h4>
+        <div class="key-point">💡 Возлагается на <strong>потребителя электрической энергии</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>5. Подготовка персонала</h4>
+        <p>Обеспечивает <strong>потребитель электрической энергии</strong> (работодатель).</p>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>6. Защита от прямого прикосновения</h4>
+        <div class="warning">⚠️ Контакт с частями, которые НОРМАЛЬНО под напряжением (токоведущие части).</div>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.7</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>7. Заземлитель</h4>
+        <p>Проводящая часть или совокупность частей в электрическом контакте с землёй.</p>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.7</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>8. Вызов скорой помощи</h4>
+        <div class="tip">💡 <strong>После обнаружения пострадавшего и оценки обстановки</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>9. Действия, НЕ относящиеся к первой помощи</h4>
+        <div class="warning">⚠️ <strong>НЕ относятся:</strong> клистирование, наложение гипсовых повязок.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>10. Фиксация результатов проверки знаний</h4>
+        <div class="key-point">📋 В <strong>трёх документах</strong>: протокол, удостоверение, журнал учёта.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 2.4 Приказа Минтруда РФ № 903н</p>
+      </div>
+    </div>
+  `,
+  
+  4: `
+    <h1>📖 Обучение: Билет №4</h1>
+    <div class="learning-card">
+      <h3>🎯 Ключевые темы билета</h3>
+      <p>Этот билет фокусируется на первой помощи, категориях персонала и проверке знаний.</p>
+      
+      <div class="learning-section">
+        <h4>1. Перечень мероприятий по оказанию первой помощи</h4>
+        <div class="key-point">💡 Первым делом — <strong>безопасность самого спасающего</strong>!</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>2. Полный перечень мероприятий (11 пунктов)</h4>
+        <p>Включает все этапы: от оценки обстановки до передачи пострадавшего медикам.</p>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>3. Категории персонала</h4>
+        <div class="warning">⚠️ <strong>Подготовку по новой должности НЕ проходят:</strong> административно-технический персонал.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>4. Присвоение I группы по электробезопасности</h4>
+        <ul>
+          <li>Работник с <strong>III группой</strong></li>
+          <li>Или специалист по охране труда с <strong>IV группой или выше</strong></li>
+        </ul>
+        <p><strong>Нормативный документ:</strong> Пункт 2.3 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>5. Перечень профессий для I группы</h4>
+        <div class="key-point">💡 Определяет <strong>руководитель организации</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 2.3 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>6. Подготовка персонала</h4>
+        <p>Обеспечивает <strong>потребитель электрической энергии</strong>.</p>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>7. Расследование аварий</h4>
+        <div class="tip">💡 Обязанность <strong>потребителя электрической энергии</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 811</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>8. I группа для неэлектротехнического персонала</h4>
+        <div class="key-point">💡 Если работа связана с опасностью поражения током — нужна <strong>I группа</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 2.3 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>9. Проверка знаний при малой численности</h4>
+        <div class="warning">⚠️ В <strong>территориальной комиссии Ростехнадзора</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>10. Периодичность проверки знаний</h4>
+        <p>Для административно-технического персонала, не связанного с работами в электроустановках:</p>
+        <div class="key-point">📅 <strong>Не реже одного раза в три года</strong></div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+    </div>
+  `,
+  
+  5: `
+    <h1>📖 Обучение: Билет №5</h1>
+    <div class="learning-card">
+      <h3>🎯 Ключевые темы билета</h3>
+      <p>Этот билет охватывает первую помощь, заземление, освещение и организацию работ.</p>
+      
+      <div class="learning-section">
+        <h4>1. Поддержание проходимости дыхательных путей</h4>
+        <ol>
+          <li>Устойчивое боковое положение</li>
+          <li>Запрокинуть голову с подъёмом подбородка</li>
+          <li>Выдвинуть нижнюю челюсть</li>
+        </ol>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>2. Остановка наружного кровотечения</h4>
+        <p><strong>6 пунктов:</strong> обзорный осмотр, пальцевое прижатие артерии, жгут, максимальное сгибание, прямое давление, давящая повязка.</p>
+        <p><strong>Нормативный документ:</strong> Приказ Минздрава России № 477н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>3. Аварийное освещение</h4>
+        <ol>
+          <li><strong>Освещение безопасности</strong> — для продолжения работы</li>
+          <li><strong>Эвакуационное освещение</strong> — для эвакуации людей</li>
+        </ol>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 6.1</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>4. Естественные заземлители</h4>
+        <div class="key-point">✅ <strong>Могут:</strong> металлические трубы водопровода в земле.</div>
+        <div class="warning">⚠️ <strong>НЕ допускаются:</strong> канализация и центральное отопление.</div>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.7</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>5. Естественный заземлитель</h4>
+        <div class="tip">💡 Ключевое слово — «<strong>сторонняя</strong>» проводящая часть.</div>
+        <p><strong>Нормативный документ:</strong> ПУЭ, глава 1.7</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>6. Категории электротехнического персонала</h4>
+        <div class="warning">⚠️ <strong>НЕ существует:</strong> «Административно-ремонтный персонал».</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минэнерго РФ № 796</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>7. Защита от потенциала при работах с телескопической вышки</h4>
+        <div class="key-point">🔌 Медный проводник сечением <strong>не менее 10 мм²</strong>, вышка заземлена.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 38.37 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>8. Перечень работ в порядке текущей эксплуатации</h4>
+        <div class="tip">💡 Необходимо учитывать <strong>все перечисленные факторы</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Приказ Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>9. Единоличная работа в электроустановках до 1000 В</h4>
+        <ul>
+          <li>Группа <strong>не ниже III</strong></li>
+          <li><strong>Право быть производителем работ</strong></li>
+        </ul>
+        <p><strong>Нормативный документ:</strong> Пункт 3.4 Приказа Минтруда РФ № 903н</p>
+      </div>
+      
+      <div class="learning-section">
+        <h4>10. Продление наряда-допуска</h4>
+        <div class="key-point">💡 По телефону, радио или с нарочным. Главное — <strong>подпись в наряде</strong>.</div>
+        <p><strong>Нормативный документ:</strong> Пункт 4.3 Приказа Минтруда РФ № 903н</p>
+      </div>
+    </div>
+  `
+};
+
+// База вопросов
+const questions = [
+  // БИЛЕТ 1
+  {
+    ticket: 1,
+    question: "Требуется ли получение разрешения на снятие напряжения при несчастных случаях для освобождения пострадавшего от действия электрического тока?",
+    options: [
+      "Разрешение дает оперативный персонал энергообъекта",
+      "Разрешение дает вышестоящий оперативный персонал",
+      "Разрешение дает административно-технический персонал",
+      "Предварительного разрешения оперативного персонала не требуется. Напряжение должно быть снято немедленно"
+    ],
+    correct: 4,
+    norm: "Пункт 3.8 Правил по охране труда при эксплуатации электроустановок (Приказ Минтруда РФ от 15.12.2020 № 903н): «При несчастных случаях для освобождения пострадавшего от действия электрического тока напряжение должно быть снято немедленно без предварительного разрешения оперативного персонала».",
+    explanation: "Жизнь человека в приоритете. Каждая секунда промедления может стоить жизни. Сначала обесточиваем, спасаем, потом докладываем."
+  },
+  {
+    ticket: 1,
+    question: "В каком случае нарушен порядок хранения и выдачи ключей?",
+    options: [
+      "Ключи от электроустановок должны быть пронумерованы и храниться в запираемом ящике. Один комплект должен быть запасным",
+      "Выдача ключей должна быть заверена подписью работника, ответственного за выдачу и хранение ключей, а также подписью работника, получившего ключи",
+      "Ключи от электроустановок должны выдаваться работникам, имеющим право единоличного осмотра, в том числе оперативному персоналу — от помещений, вводных устройств, щитов и щитков, в которых предстоит выполнить осмотр",
+      "Допускается возвращать ключи от электроустановок оперативному персоналу в течение трех дней после полного окончания работ"
+    ],
+    correct: 4,
+    norm: "Пункт 3.13 Приказа Минтруда РФ № 903н: «Выдача и возврат ключей должны фиксироваться в журнале произвольной формы, предусматривающей дату, время выдачи и возврата ключей...».",
+    explanation: "Возврат ключей должен фиксироваться с точным временем — это подразумевает возврат сразу после окончания работ, а не растягивание на три дня."
+  },
+  {
+    ticket: 1,
+    question: "Какие запрещающие плакаты вывешиваются на приводах коммутационных аппаратов во избежание подачи напряжения на рабочее место при проведении ремонта или планового осмотра оборудования?",
+    options: [
+      "«Не включать! Работают люди»",
+      "«Не открывать! Работают люди»",
+      "«Работа под напряжением! Повторно не включать!»"
+    ],
+    correct: 1,
+    norm: "Пункт 18.1 Приказа Минтруда РФ № 903н: «На приводах коммутационных аппаратов во избежание подачи напряжения на рабочее место... должны быть вывешены плакаты „Не включать! Работают люди“».",
+    explanation: "Плакаты вешаются на приводы (рубильники, автоматы), чтобы никто случайно не замкнул цепь."
+  },
+  {
+    ticket: 1,
+    question: "Кто имеет право проводить обслуживание аккумуляторных батарей и зарядных устройств?",
+    options: [
+      "Специально обученный персонал, имеющий II группу по электробезопасности",
+      "Любой работник из числа электротехнического персонала, имеющий III группу по электробезопасности",
+      "Специально обученный персонал, имеющий III группу по электробезопасности"
+    ],
+    correct: 3,
+    norm: "Пункт 35.12 Приказа Минтруда РФ № 903н: «Обслуживание аккумуляторных батарей и зарядных устройств должно выполняться специально обученными работниками, имеющими группу III по электробезопасности».",
+    explanation: "Аккумуляторная — место повышенной опасности. Нужны и специальное обучение, и достаточная квалификация (III группа)."
+  },
+  {
+    ticket: 1,
+    question: "Какие существуют возрастные ограничения для присвоения III группы по электробезопасности?",
+    options: [
+      "Никаких ограничений по возрасту нет",
+      "Группа III может присваиваться только по достижении 16-летнего возраста",
+      "Группа III может присваиваться только по достижении 18-летнего возраста",
+      "Группа III может присваиваться только по достижении 21-летнего возраста"
+    ],
+    correct: 3,
+    norm: "Пункт 2.3 Приказа Минтруда РФ № 903н: «Группу III по электробезопасности разрешается присваивать работникам только по достижении 18-летнего возраста».",
+    explanation: "III группа допускает к самостоятельной работе. Полная ответственность наступает с совершеннолетия (18 лет)."
+  },
+  {
+    ticket: 1,
+    question: "Какой минимальный стаж работы в электроустановках должен быть у работника с высшим профессиональным (техническим) образованием в области электроэнергетики для перехода с третьей группы электробезопасности на четвертую?",
+    options: [
+      "3 месяца в предыдущей группе",
+      "2 месяца в предыдущей группе",
+      "6 месяцев в предыдущей группе",
+      "1 месяц в предыдущей группе"
+    ],
+    correct: 2,
+    norm: "Приложение № 1 к Приказу Минтруда РФ № 903н: для присвоения IV группы персоналу с высшим (техническим) образованием в области электроэнергетики — 2 месяца в предыдущей группе.",
+    explanation: "Чем выше и профильнее образование, тем меньше требуется практической «набивки руки». Для профильного высшего — 2 месяца."
+  },
+  {
+    ticket: 1,
+    question: "Что представляет собой электропроводка согласно Правилам технической эксплуатации электроустановок потребителей (Приказ Минэнерго РФ от 12.08.2022 № 811)?",
+    options: [
+      "Совокупность проводов и кабелей с относящимися к ним креплениями, установочными и защитными деталями, проложенных по поверхности или внутри конструктивных строительных элементов",
+      "Совокупность проводов и кабелей с относящимися к ним креплениями, установочными и защитными деталями, проложенных по поверхности конструктивных строительных элементов",
+      "Совокупность проводов и кабелей с относящимися к ним креплениями, установочными и защитными деталями, проложенных внутри конструктивных строительных элементов"
+    ],
+    correct: 1,
+    norm: "Раздел «Термины и определения» Приказа Минэнерго РФ № 811: «электропроводка — совокупность проводов и кабелей с относящимися к ним креплениями, установочными и защитными деталями, проложенных по поверхности или внутри конструктивных строительных элементов».",
+    explanation: "Электропроводка бывает открытой (по стене) и скрытой (внутри стены). Правильное определение охватывает оба варианта."
+  },
+  {
+    ticket: 1,
+    question: "Что понимается под термином «электросварочные установки» согласно Приказу Минэнерго РФ от 12.08.2022 № 811?",
+    options: [
+      "Электротехническое устройство, способное обеспечивать подачу электрической энергии с соответствующими параметрами для претворения ее в необходимое количество тепла в зоне плавления или нагревания металла до пластического состояния с целью выполнения электротехнологических процессов сварки, наплавления, резки",
+      "Установки, в которых электрическая энергия используется для нагрева изделий",
+      "Комплекс взаимосвязанного оборудования, устройств, зданий и сооружений, предназначенных для производства или преобразования, передачи, накопления, распределения или потребления электрической энергии"
+    ],
+    correct: 1,
+    norm: "Раздел «Термины и определения» Приказа Минэнерго РФ № 811: «электросварочная установка — электротехническое устройство, способное обеспечивать подачу электрической энергии... для выполнения электротехнологических процессов сварки, наплавления, резки».",
+    explanation: "Ключевые слова: «плавление», «сварка, наплавка, резка». Это отличает сварочную установку от просто нагревательной."
+  },
+  {
+    ticket: 1,
+    question: "Как классифицируются помещения в отношении опасности поражения людей электрическим током?",
+    options: [
+      "Помещения без повышенной опасности и помещения с повышенной опасностью",
+      "Помещения без повышенной опасности, помещения с повышенной опасностью, особо опасные помещения",
+      "Неопасные, опасные и особо опасные помещения",
+      "Неопасные, малоопасные, опасные и особо опасные помещения"
+    ],
+    correct: 2,
+    norm: "ПУЭ, глава 1.1, пункт 1.1.13: «Помещения в отношении опасности поражения людей электрическим током подразделяются на: помещения без повышенной опасности; помещения с повышенной опасностью; особо опасные помещения».",
+    explanation: "В электробезопасности не бывает «неопасных» или «малоопасных» помещений — электричество всегда несёт риск."
+  },
+  {
+    ticket: 1,
+    question: "Кто утверждает порядок проведения работы с персоналом в организации?",
+    options: [
+      "Руководитель организации или уполномоченным им должностным лицом организации",
+      "Инспектор Ростехнадзора",
+      "Ответственный за электрохозяйство Потребителя",
+      "Федеральный орган исполнительной власти"
+    ],
+    correct: 1,
+    norm: "Правила работы с персоналом в организациях электроэнергетики (Приказ Минэнерго РФ от 22.09.2020 № 796): порядок работы с персоналом утверждается руководителем организации.",
+    explanation: "Порядок работы с персоналом — это внутренний документ компании. Утверждает всегда руководитель организации."
+  },
+
+  // БИЛЕТ 2
+  {
+    ticket: 2,
+    question: "Что определяет наряд-допуск?",
+    options: [
+      "Задание на производство работы, устанавливающее условия безопасного проведения работы, состав бригады и ответственных исполнителей",
+      "Задание на производство работы, определяющее содержание, место работы и условия безопасного проведения",
+      "Задание на производство работы, оформленное на специальном бланке установленной формы и определяющее содержание, место работы, время ее начала и окончания",
+      "Задание на производство работы, определяющее содержание, место работы, время ее начала и окончания, условия безопасного проведения, состав бригады (группа из двух человек и более, включая производителя работ) и работников, ответственных за безопасное выполнение работы"
+    ],
+    correct: 4,
+    norm: "Пункт 4.1 Приказа Минтруда РФ № 903н: «наряд-допуск — задание на производство работы, определяющее содержание, место работы, время ее начала и окончания, условия безопасного проведения, состав бригады... и работников, ответственных за безопасное выполнение работы».",
+    explanation: "Наряд-допуск — самый строгий документ. Он отвечает на все вопросы: что, где, когда, как безопасно, кто в бригаде и кто отвечает."
+  },
+  {
+    ticket: 2,
+    question: "Сколько экземпляров наряда-допуска должно оформляться?",
+    options: [
+      "Достаточно одного",
+      "Наряд-допуск оформляется в двух экземплярах, а при передаче по телефону, радио, факсимильным письмом или электронным документом наряд-допуск оформляется в трех экземплярах (за исключением случая, когда производитель работ назначается одновременно допускающим)",
+      "Наряд-допуск оформляется в трех экземплярах"
+    ],
+    correct: 2,
+    norm: "Пункт 6.1 Приказа Минтруда РФ № 903н: «Наряд-допуск оформляется в двух экземплярах. При передаче наряда-допуска по телефону, радио, факсимильным письмом или электронным документом наряд-допуск оформляется в трех экземплярах...».",
+    explanation: "По умолчанию — два экземпляра. При дистанционной передаче нужен третий."
+  },
+  {
+    ticket: 2,
+    question: "Каким образом в электроустановках ведется учет производства работ по нарядам-допускам и распоряжениям?",
+    options: [
+      "В журнале проведения целевого инструктажа",
+      "В журнале произвольной формы",
+      "В папке действующих нарядов-допусков",
+      "В журнале учета работ по нарядам-допускам и распоряжениям"
+    ],
+    correct: 4,
+    norm: "Пункт 6.22 Приказа Минтруда РФ № 903н: «Учет работ по нарядам-допускам и распоряжениям ведется в журнале учета работ по нарядам-допускам и распоряжениям».",
+    explanation: "Учёт таких важных документов ведётся в специальном регламентированном журнале."
+  },
+  {
+    ticket: 2,
+    question: "Что является подтверждением проведения и получения целевого инструктажа членами бригады?",
+    options: [
+      "Подписи членов бригады в таблицах регистрации целевых инструктажей",
+      "Подписи ответственного руководителя работ в таблицах регистрации целевых инструктажей",
+      "Запись в таблице регистрации целевого инструктажа"
+    ],
+    correct: 1,
+    norm: "Пункт 5.10 Приказа Минтруда РФ № 903н: подтверждением проведения и получения целевого инструктажа являются подписи членов бригады в таблицах регистрации целевых инструктажей.",
+    explanation: "Чтобы подтвердить, что каждый член бригады получил и понял инструкции, он должен лично поставить свою подпись."
+  },
+  {
+    ticket: 2,
+    question: "У кого могут быть на учете ключи от электроустановок, не имеющих местного оперативного персонала?",
+    options: [
+      "У административно-технического персонала",
+      "У руководящих работников и специалистов организации",
+      "У специалистов по охране труда организации"
+    ],
+    correct: 1,
+    norm: "Пункт 3.13 Приказа Минтруда РФ № 903н: «В электроустановках, не имеющих местного оперативного персонала, ключи могут быть на учете у административно-технического персонала».",
+    explanation: "Если штатного оперативного персонала нет, ответственную функцию берёт административно-технический персонал."
+  },
+  {
+    ticket: 2,
+    question: "Что понимается под термином «электроустановка» согласно Приказу Минэнерго РФ от 12.08.2022 № 811?",
+    options: [
+      "Комплекс взаимосвязанного оборудования, устройств, зданий и сооружений, предназначенных для производства или преобразования, передачи, накопления, распределения или потребления электрической энергии",
+      "Установки, в которых электрическая энергия используется для нагрева изделий",
+      "Электротехническое устройство, способное обеспечивать подачу электрической энергии с соответствующими параметрами для претворения ее в необходимое количество тепла в зоне плавления или нагревания металла до пластического состояния с целью выполнения электротехнологических процессов сварки, наплавления, резки"
+    ],
+    correct: 1,
+    norm: "Раздел «Термины и определения» Приказа Минэнерго РФ № 811: «электроустановка — комплекс взаимосвязанного оборудования, устройств, зданий и сооружений, предназначенных для производства или преобразования, передачи, накопления, распределения или потребления электрической энергии».",
+    explanation: "«Электроустановка» — самый широкий термин, описывающий всю систему целиком."
+  },
+  {
+    ticket: 2,
+    question: "Что понимается под термином «электротермические установки» согласно Приказу Минэнерго РФ от 12.08.2022 № 811?",
+    options: [
+      "Комплекс взаимосвязанного оборудования, устройств, зданий и сооружений, предназначенных для производства или преобразования, передачи, накопления, распределения или потребления электрической энергии",
+      "Установки, в которых электрическая энергия используется для нагрева изделий",
+      "Электротехническое устройство, способное обеспечивать подачу электрической энергии с соответствующими параметрами для претворения ее в необходимое количество тепла в зоне плавления или нагревания металла до пластического состояния с целью выполнения электротехнологических процессов сварки, наплавления, резки"
+    ],
+    correct: 2,
+    norm: "Раздел «Термины и определения» Приказа Минэнерго РФ № 811: «электротермическая установка — установки, в которых электрическая энергия используется для нагрева изделий».",
+    explanation: "«Термические» = тепло и нагрев изделий."
+  },
+  {
+    ticket: 2,
+    question: "Для каких целей предусматривается блокировка электротехнического изделия (устройства) согласно Приказу Минэнерго РФ от 12.08.2022 № 811?",
+    options: [
+      "Исключительно в целях предупреждения возникновения в нем недопустимых состояний",
+      "В целях исключения доступа к его частям, находящимся под напряжением",
+      "В целях предупреждения возникновения в нем недопустимых состояний или исключения доступа к его частям, находящимся под напряжением"
+    ],
+    correct: 3,
+    norm: "Раздел «Термины и определения» Приказа Минэнерго РФ № 811: «блокировка электротехнического изделия (устройства) — устройство, предназначенное для предупреждения возникновения в нем недопустимых состояний или исключения доступа к его частям, находящимся под напряжением».",
+    explanation: "Блокировка решает сразу две задачи: не дать оборудованию сломаться и не дать человеку случайно коснуться опасных частей."
+  },
+  {
+    ticket: 2,
+    question: "Что, согласно ПУЭ, называется приемником электрической энергии (электроприемником)?",
+    options: [
+      "Распределительное устройство, предназначенное для обеспечения потребителей электрической энергией",
+      "Подстанция, работающая на определенной территории",
+      "Электроустановка, предназначенная для обеспечения потребителей электрической энергией",
+      "Аппарат, агрегат и др., предназначенный для преобразования электрической энергии в другой вид энергии"
+    ],
+    correct: 4,
+    norm: "ПУЭ, глава 1.1, пункт 1.1.8: «Электроприемник (приемник электрической энергии) — аппарат, агрегат и др., предназначенный для преобразования электрической энергии в другой вид энергии».",
+    explanation: "«Приёмник» — устройство, которое принимает электричество и превращает его во что-то полезное: свет, тепло, движение."
+  },
+  {
+    ticket: 2,
+    question: "Кто утверждает порядок проведения работы с персоналом в организации?",
+    options: [
+      "Руководитель организации или уполномоченным им должностным лицом организации",
+      "Инспектор Ростехнадзора",
+      "Ответственный за электрохозяйство Потребителя",
+      "Федеральный орган исполнительной власти"
+    ],
+    correct: 1,
+    norm: "Правила работы с персоналом в организациях электроэнергетики (Приказ Минэнерго РФ от 22.09.2020 № 796): порядок работы с персоналом утверждается руководителем организации.",
+    explanation: "Порядок работы с персоналом — это внутренний документ компании. Утверждает всегда руководитель."
+  },
+
+  // БИЛЕТ 3
+  {
+    ticket: 3,
+    question: "После какого срока могут быть уничтожены наряды-допуска, работы по которым полностью закончены и не имели место аварии, инциденты и несчастные случаи?",
+    options: [
+      "По истечении 30 суток",
+      "По истечении 1 года",
+      "По истечении 3 месяцев",
+      "По истечении 6 месяцев"
+    ],
+    correct: 1,
+    norm: "Пункт 6.24 Приказа Минтруда РФ № 903н: «Наряды-допуски, работы по которым полностью закончены, должны храниться в течение 30 суток, после чего они могут быть уничтожены, если не было аварий, инцидентов, несчастных случаев».",
+    explanation: "30 суток — стандартный срок архивного хранения."
+  },
+  {
+    ticket: 3,
+    question: "Каким образом в электроустановках ведется учет производства работ по нарядам-допускам и распоряжениям?",
+    options: [
+      "В журнале проведения целевого инструктажа",
+      "В журнале произвольной формы",
+      "В папке действующих нарядов-допусков",
+      "В журнале учета работ по нарядам-допускам и распоряжениям"
+    ],
+    correct: 4,
+    norm: "Пункт 6.22 Приказа Минтруда РФ № 903н: «Учет работ по нарядам-допускам и распоряжениям ведется в журнале учета работ по нарядам-допускам и распоряжениям».",
+    explanation: "Учёт таких важных документов ведётся в специальном регламентированном журнале."
+  },
+  {
+    ticket: 3,
+    question: "Какие требования установлены Правилами по охране труда при эксплуатации электроустановок по ведению журнала учета работ по нарядам-допускам и распоряжениям?",
+    options: [
+      "Форму журнала определяет руководитель структурного подразделения в зависимости от специфики деятельности",
+      "Независимо от принятого в организации порядка учета работ по нарядам-допускам и распоряжениям факт допуска к работе должен быть зарегистрирован записью в оперативном документе",
+      "Ведение журнала учета работ по нарядам-допускам и распоряжениям не допускается в электронной форме с применением автоматизированных систем и использованием электронной подписи"
+    ],
+    correct: 2,
+    norm: "Пункт 6.22 Приказа Минтруда РФ № 903н: «Независимо от принятого в организации порядка учета работ по нарядам-допускам и распоряжениям факт допуска к работе должен быть зарегистрирован записью в оперативном документе».",
+    explanation: "Главное — фиксация самого факта допуска в оперативном документе."
+  },
+  {
+    ticket: 3,
+    question: "Кто обязан обеспечивать содержание электроустановок в исправном состоянии и их безопасную эксплуатацию согласно Приказу Минэнерго РФ от 12.08.2022 № 811?",
+    options: [
+      "Потребитель электрической энергии",
+      "Собственник участка, на котором расположена электроустановка",
+      "Изготовитель электроустановки"
+    ],
+    correct: 1,
+    norm: "Приказ Минэнерго РФ № 811: обязанность по обеспечению исправного состояния и безопасной эксплуатации электроустановок возлагается на потребителя электрической энергии.",
+    explanation: "Потребитель — тот, кто использует электроустановку, поэтому именно он несёт ответственность."
+  },
+  {
+    ticket: 3,
+    question: "Кто должен обеспечить подготовку и подтверждение готовности работников, осуществляющих трудовые функции по эксплуатации электроустановок, к выполнению трудовых функций в сфере электроэнергетики?",
+    options: [
+      "Работник самостоятельно",
+      "Потребитель электрической энергии",
+      "Министерство труда и социальной защиты Российской Федерации",
+      "Ростехнадзор"
+    ],
+    correct: 2,
+    norm: "Приказ Минэнерго РФ № 811: подготовку и подтверждение готовности персонала обеспечивает потребитель электрической энергии (работодатель).",
+    explanation: "Подготовка персонала — это обязанность работодателя."
+  },
+  {
+    ticket: 3,
+    question: "Что является определением термина «Защита от прямого прикосновения»?",
+    options: [
+      "Защита от поражения электрическим током, при прикосновении к открытым проводящим частям, оказавшимся под напряжением, при повреждении изоляции",
+      "Защита людей или животных от электрического контакта с открытыми проводящими частями",
+      "Защита для предотвращения прикосновения к токоведущим частям, находящимся под напряжением"
+    ],
+    correct: 3,
+    norm: "ПУЭ, глава 1.7: «Защита от прямого прикосновения — защита для предотвращения прикосновения к токоведущим частям, находящимся под напряжением».",
+    explanation: "«Прямое прикосновение» — это контакт с частями, которые НОРМАЛЬНО под напряжением."
+  },
+  {
+    ticket: 3,
+    question: "Что является определением термина «Заземлитель»?",
+    options: [
+      "Проводящая часть, не являющаяся частью электроустановки",
+      "Проводящая часть или совокупность соединенных между собой проводящих частей, находящихся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду",
+      "Сторонняя проводящая часть, находящаяся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду, используемая для целей заземления"
+    ],
+    correct: 2,
+    norm: "ПУЭ, глава 1.7: «Заземлитель — проводящая часть или совокупность соединенных между собой проводящих частей, находящихся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду».",
+    explanation: "Заземлитель — это общее понятие, включающее и искусственные, и естественные заземлители."
+  },
+  {
+    ticket: 3,
+    question: "На каком этапе производится вызов скорой медицинской помощи, других специальных служб, сотрудники которых обязаны оказывать первую помощь согласно приказу Минздрава России от 04.05.2012 № 477н?",
+    options: [
+      "По окончании проведения сердечно-легочной реанимации и появления признаков жизни",
+      "После обнаружения пострадавшего и оценки обстановки по обеспечению безопасных условий для оказания первой помощи",
+      "После осмотра пострадавшего и временной остановке наружного кровотечения"
+    ],
+    correct: 2,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: вызов скорой помощи производится после обнаружения пострадавшего и оценки обстановки по обеспечению безопасных условий для оказания первой помощи.",
+    explanation: "Сначала обеспечиваем собственную безопасность, затем сразу вызываем помощь."
+  },
+  {
+    ticket: 3,
+    question: "Какие действия оказывающего помощь НЕ относятся к мероприятиям по подробному осмотру пострадавшего в целях выявления признаков травм, отравлений и других состояний, угрожающих его жизни и здоровью (приказ Минздрава России от 04.05.2012 № 477н)?",
+    options: [
+      "1) осмотр пострадавшего на наличие кровотечений; 2) прекращение воздействия опасных химических веществ на пострадавшего проведением клистирования; 3) наложение гипсовых повязок при повреждении конечностей; 4) накрыть сухой чистой тканью, поверх ткани на 20-30 мин. приложить холод",
+      "1) проведение осмотра головы; 2) проведение осмотра шеи; 3) проведение осмотра груди; 4) проведение осмотра спины; 5) проведение осмотра живота и таза; 6) проведение осмотра конечностей; 7) наложение повязок при травмах различных областей тела, в том числе окклюзионной (герметизирующей) при ранении грудной клетки",
+      "1) проведение иммобилизации; 2) прекращение воздействия опасных химических веществ на пострадавшего (промывание желудка путем приема воды и вызывания рвоты, удаление с поврежденной поверхности и промывание поврежденной поверхности проточной водой); 3) местное охлаждение при травмах, термических ожогах и иных воздействиях высоких температур или теплового излучения; 4) термоизоляция при отморожениях и других эффектах воздействия низких температур"
+    ],
+    correct: 1,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: при оказании первой помощи НЕ проводятся клистирование и наложение гипсовых повязок — это медицинские процедуры, выходящие за рамки первой помощи.",
+    explanation: "Первая помощь — это доврачебная помощь. Клизмирование и гипсовые повязки — это медицинские манипуляции."
+  },
+  {
+    ticket: 3,
+    question: "Каким образом фиксируются результаты проверки знаний?",
+    options: [
+      "Формируется приказ",
+      "Оформляются протоколом проверки знаний и удостоверением и фиксируются в журнале учета проверки знаний",
+      "Формируется акт о проведении и получении соответствующих результатов работников",
+      "Только удостоверением"
+    ],
+    correct: 2,
+    norm: "Пункт 2.4 Приказа Минтруда РФ № 903н: результаты проверки знаний оформляются протоколом проверки знаний и удостоверением, фиксируются в журнале учета проверки знаний.",
+    explanation: "Результаты проверки фиксируются сразу в трёх документах: протокол, удостоверение и журнал."
+  },
+
+  // БИЛЕТ 4
+  {
+    ticket: 4,
+    question: "Укажите верный перечень исчерпывающих мероприятий по оказанию первой помощи (приказ Минздрава России от 04.05.2012 № 477н).",
+    options: [
+      "1) определение угрожающих факторов для жизни и здоровья пострадавшего; 2) устранение угрожающих факторов для жизни и здоровья; 3) вызов скорой медицинской помощи; 4) прекращение действия повреждающих факторов на пострадавшего; 5) оценка количества пострадавших",
+      "1) определение угрожающих факторов для собственной жизни и здоровья; 2) определение угрожающих факторов для жизни и здоровья пострадавшего; 3) устранение угрожающих факторов для жизни и здоровья; 4) прекращение действия повреждающих факторов на пострадавшего; 5) оценка количества пострадавших; 6) извлечение пострадавшего из транспортного средства или других труднодоступных мест; 7) перемещение пострадавшего",
+      "1) вызов скорой медицинской помощи; 2) других специальных служб, сотрудники которых обязаны оказывать первую помощь в соответствии с федеральным законом или со специальным правилом; 3) устранение угрожающих факторов для жизни и здоровья; 4) прекращение действия повреждающих факторов на пострадавшего; 5) оценка количества пострадавших; 6) извлечение пострадавшего из транспортного средства или других труднодоступных мест"
+    ],
+    correct: 2,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: исчерпывающий перечень мероприятий по оказанию первой помощи включает 7 пунктов, начиная с определения угрожающих факторов для собственной жизни и здоровья.",
+    explanation: "Первым делом — безопасность самого спасающего!"
+  },
+  {
+    ticket: 4,
+    question: "Укажите перечень исчерпывающих мероприятий по оказанию первой помощи (приказ Минздрава России от 04.05.2012 № 477н).",
+    options: [
+      "1) оценка обстановки и обеспечение безопасных условий для оказания первой помощи; 2) вызов скорой медицинской помощи, других специальных служб, сотрудники которых обязаны оказывать первую помощь; 3) определение наличия сознания у пострадавшего; 4) восстановление проходимости дыхательных путей и определение признаков жизни у пострадавшего; 5) проведение сердечно-легочной реанимации до появления признаков жизни; 6) поддержание проходимости дыхательных путей; 7) осмотр пострадавшего и временная остановка наружного кровотечения; 8) подробный осмотр пострадавшего в целях выявления признаков травм, отравлений и других состояний, угрожающих его жизни и здоровью и оказание первой помощи; 9) придание пострадавшему оптимального положения тела; 10) контроль состояния пострадавшего (сознание, дыхание, кровообращение) и оказание психологической поддержки; 11) передача пострадавшего бригаде скорой медицинской помощи, другим специальным службам, сотрудники которых обязаны оказывать первую помощь",
+      "1) вызов скорой медицинской помощи, других специальных служб, сотрудники которых обязаны оказывать первую помощь; 2) определение наличия сознания у пострадавшего; 3) восстановление проходимости дыхательных путей и определение признаков жизни у пострадавшего; 4) проведение сердечно-легочной реанимации до появления признаков жизни; 5) осмотр пострадавшего и временная остановка наружного кровотечения; 6) придание пострадавшему оптимального положения тела; 7) передача пострадавшего бригаде скорой медицинской помощи, другим специальным службам, сотрудники которых обязаны оказывать первую помощь",
+      "1) убедиться в отсутствии пульса на сонной артерии; 2) убедиться в отсутствии признаков дыхания; 3) освободить грудную клетку от одежды и расстегнуть поясной ремень; 4) прикрыть двумя пальцами мечевидный отросток; 5) нанести удар кулаком по грудине; 6) проверить пульс, при отсутствии пульса перейти к непрямому массажу сердца"
+    ],
+    correct: 1,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: исчерпывающий перечень мероприятий по оказанию первой помощи включает 11 пунктов.",
+    explanation: "Полный перечень включает все этапы: от оценки обстановки и вызова скорой до передачи пострадавшего медикам."
+  },
+  {
+    ticket: 4,
+    question: "Какой персонал не проходит подготовку по новой должности (рабочему месту)?",
+    options: [
+      "Диспетчерский персонал",
+      "Оперативный персонал",
+      "Оперативно-ремонтный персонал",
+      "Ремонтный персонал",
+      "Административно-технический персонал"
+    ],
+    correct: 5,
+    norm: "Правила работы с персоналом в организациях электроэнергетики (Приказ Минэнерго РФ № 796): подготовку по новой должности проходят все категории персонала, кроме административно-технического.",
+    explanation: "Административно-технический персонал — это руководящие работники и специалисты, которые не выполняют непосредственно работы в электроустановках."
+  },
+  {
+    ticket: 4,
+    question: "Кем проводится присвоение I группы по электробезопасности?",
+    options: [
+      "Присвоение I группы по электробезопасности проводится работником из числа электротехнического персонала, имеющего группу III по электробезопасности или специалистом по охране труда, имеющим группу IV по электробезопасности или выше, назначенным распоряжением руководителя организации",
+      "Присвоение I группы по электробезопасности проводится работником из числа электротехнического персонала, имеющего группу IV по электробезопасности, назначенным распоряжением руководителя организации",
+      "Присвоение I группы по электробезопасности проводится работником из числа электротехнического персонала, прошедшего проверку знаний в комиссии территориального органа Ростехнадзора"
+    ],
+    correct: 1,
+    norm: "Пункт 2.3 Приказа Минтруда РФ № 903н: «Присвоение I группы по электробезопасности проводится работником из числа электротехнического персонала, имеющего группу III по электробезопасности или специалистом по охране труда, имеющим группу IV по электробезопасности или выше, назначенным распоряжением руководителя организации».",
+    explanation: "I группа — самая низкая, её присваивают неэлектротехническому персоналу."
+  },
+  {
+    ticket: 4,
+    question: "Кто определяет перечень профессий и рабочих мест, требующих отнесения производственного персонала к группе по электробезопасности I?",
+    options: [
+      "Технический руководитель Потребителя",
+      "Руководитель организации (обособленного подразделения)",
+      "Специалист по охране труда, контролирующий электроустановки",
+      "Инспектор по энергетическому надзору"
+    ],
+    correct: 2,
+    norm: "Пункт 2.3 Приказа Минтруда РФ № 903н: «Перечень должностей, рабочих мест, на которых для выполнения работы необходимо присвоение работникам группы I по электробезопасности, определяет руководитель организации (обособленного подразделения)».",
+    explanation: "Это внутреннее решение организации — руководитель сам определяет, каким должностям нужна I группа."
+  },
+  {
+    ticket: 4,
+    question: "Кто должен обеспечить подготовку и подтверждение готовности работников, осуществляющих трудовые функции по эксплуатации электроустановок, к выполнению трудовых функций в сфере электроэнергетики?",
+    options: [
+      "Работник самостоятельно",
+      "Потребитель электрической энергии",
+      "Министерство труда и социальной защиты Российской Федерации",
+      "Ростехнадзор"
+    ],
+    correct: 2,
+    norm: "Приказ Минэнерго РФ № 811: подготовку и подтверждение готовности персонала обеспечивает потребитель электрической энергии (работодатель).",
+    explanation: "Подготовка персонала — это обязанность работодателя."
+  },
+  {
+    ticket: 4,
+    question: "Чьей обязанностью является учет, расследование и анализ причин аварий в электроэнергетике, произошедших на объектах потребителя, а также принятие мер по устранению причин их возникновения?",
+    options: [
+      "Потребителя электрической энергии",
+      "Минэнерго России",
+      "Муниципальных образований",
+      "Органов исполнительной власти субъектов Российской Федерации"
+    ],
+    correct: 1,
+    norm: "Приказ Минэнерго РФ № 811: учет, расследование и анализ причин аварий на объектах потребителя — обязанность потребителя электрической энергии.",
+    explanation: "Потребитель несёт ответственность за свои электроустановки."
+  },
+  {
+    ticket: 4,
+    question: "Должны ли иметь группу по электробезопасности работники, относящиеся к неэлектротехническому персоналу и выполняющие работы, при которых может возникнуть опасность поражения электрическим током?",
+    options: [
+      "Должны иметь I группу по электробезопасности",
+      "Нет необходимости",
+      "Не регламентируется нормативными документами"
+    ],
+    correct: 1,
+    norm: "Пункт 2.3 Приказа Минтруда РФ № 903н: «Группа I по электробезопасности присваивается неэлектротехническому персоналу (из числа персонала, не относящегося к электротехническому и электротехнологическому персоналу, выполняющие работы, при которых может возникнуть опасность поражения электрическим током)».",
+    explanation: "Если работа связана с опасностью поражения током, даже неэлектрик должен иметь I группу."
+  },
+  {
+    ticket: 4,
+    question: "Где проводится проверка знаний работников Потребителя, численность которых не позволяет создать собственную комиссию?",
+    options: [
+      "В комиссии родственной организации",
+      "В территориальной комиссии Ростехнадзора",
+      "В образовательных учреждениях, без привлечения инспектора Ростехнадзора",
+      "Ответственному за электрохозяйство разрешается единолично проводить проверку знаний"
+    ],
+    correct: 2,
+    norm: "Правила работы с персоналом (Приказ Минэнерго РФ № 796): если численность не позволяет создать собственную комиссию, проверка знаний проводится в территориальной комиссии Ростехнадзора.",
+    explanation: "Ростехнадзор — государственный орган надзора в электроэнергетике."
+  },
+  {
+    ticket: 4,
+    question: "Как часто должна проводиться очередная проверка знаний для административно-технического персонала, не связанного непосредственно с организацией эксплуатации и проведением работ в электроустановках?",
+    options: [
+      "Не реже одного раза в три года",
+      "Не реже одного раза в два года",
+      "Не реже одного раза в 18 месяцев",
+      "Не реже одного раза в 12 месяцев"
+    ],
+    correct: 1,
+    norm: "Правила работы с персоналом (Приказ Минэнерго РФ № 796): для административно-технического персонала, не связанного непосредственно с организацией эксплуатации и проведением работ в электроустановках, очередная проверка знаний проводится не реже одного раза в три года.",
+    explanation: "Этот персонал не работает непосредственно в электроустановках, поэтому проверка требуется реже — раз в три года."
+  },
+
+  // БИЛЕТ 5
+  {
+    ticket: 5,
+    question: "Какие предпринимаются действия по поддержанию проходимости дыхательных путей? (приказ Минздрава России от 04.05.2012 № 477н)",
+    options: [
+      "1) до приезда скорой помощи периодически делать «вдох» искусственного дыхания; 2) приложить холод к голове",
+      "1) придать пострадавшему устойчивое боковое положение; 2) запрокинуть голову с подъемом подбородка; 3) выдвинуть нижнюю челюсть",
+      "1) положить пострадавшего на живот; 2) подогнуть колени; 3) вызвать рвотные позывы"
+    ],
+    correct: 2,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: мероприятия по поддержанию проходимости дыхательных путей включают: придание устойчивого бокового положения, запрокидывание головы с подъёмом подбородка, выдвигание нижней челюсти.",
+    explanation: "Эти три приёма обеспечивают открытие дыхательных путей."
+  },
+  {
+    ticket: 5,
+    question: "Перечислите мероприятия по обзорному осмотру пострадавшего и временной остановке наружного кровотечения (приказ Минздрава России от 04.05.2012 № 477н).",
+    options: [
+      "1) прижать к ране сложенную чистую ткань или бинт; 2) уложить пострадавшего в горизонтальное положение; 3) использовать пальцевое прижатие раны; 4) фиксировать повязку косынкой, платком или шапкой-ушанкой",
+      "1) осмотр пострадавшего на наличие кровотечений; 2) проведение осмотра конечностей; 3) наложение повязок при травмах различных областей тела; 4) придание пострадавшему оптимального положения тела",
+      "1) обзорный осмотр пострадавшего на наличие кровотечений; 2) пальцевое прижатие артерии; 3) наложение жгута; 4) максимальное сгибание конечности в суставе; 5) прямое давление на рану; 6) наложение давящей повязки"
+    ],
+    correct: 3,
+    norm: "Приказ Минздрава России от 04.05.2012 № 477н: мероприятия по обзорному осмотру и временной остановке наружного кровотечения включают 6 пунктов: обзорный осмотр, пальцевое прижатие артерии, наложение жгута, максимальное сгибание конечности, прямое давление на рану, наложение давящей повязки.",
+    explanation: "Полный перечень включает все основные методы остановки кровотечения."
+  },
+  {
+    ticket: 5,
+    question: "На какие виды, согласно ПУЭ, делится аварийное освещение?",
+    options: [
+      "Дежурное освещение и эвакуационное освещение",
+      "Общее освещение и сигнальное освещение",
+      "Освещение безопасности и эвакуационное освещение",
+      "Рабочее освещение и комбинированное освещение"
+    ],
+    correct: 3,
+    norm: "ПУЭ, глава 6.1: «Аварийное освещение разделяется на освещение безопасности и эвакуационное освещение».",
+    explanation: "Освещение безопасности — для продолжения работы. Эвакуационное — для безопасной эвакуации людей."
+  },
+  {
+    ticket: 5,
+    question: "Что может быть использовано в качестве естественных заземлителей?",
+    options: [
+      "Металлические трубы водопровода, проложенные в земле",
+      "Трубопроводы канализации",
+      "Трубопроводы центрального отопления",
+      "Все перечисленные здесь трубы и трубопроводы"
+    ],
+    correct: 1,
+    norm: "ПУЭ, глава 1.7: в качестве естественных заземлителей могут использоваться металлические трубы водопровода, проложенные в земле. Использование трубопроводов канализации и центрального отопления НЕ допускается.",
+    explanation: "Трубы водопровода надёжно контактируют с землёй и не имеют изоляции."
+  },
+  {
+    ticket: 5,
+    question: "Что является определением термина «Естественный заземлитель»?",
+    options: [
+      "Проводящая часть или совокупность соединенных между собой проводящих частей, находящихся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду",
+      "Проводящая часть, не являющаяся частью электроустановки",
+      "Сторонняя проводящая часть, находящаяся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду, используемая для целей заземления"
+    ],
+    correct: 3,
+    norm: "ПУЭ, глава 1.7: «Естественный заземлитель — сторонняя проводящая часть, находящаяся в электрическом контакте с землей непосредственно или через промежуточную проводящую среду, используемая для целей заземления».",
+    explanation: "Ключевое слово — «сторонняя». Естественный заземлитель — это уже существующая конструкция, которую используют для заземления."
+  },
+  {
+    ticket: 5,
+    question: "Какая категория электротехнического персонала указана неверно?",
+    options: [
+      "Административно-технический персонал",
+      "Оперативный персонал",
+      "Административно-ремонтный персонал",
+      "Вспомогательный персонал"
+    ],
+    correct: 3,
+    norm: "Правила работы с персоналом (Приказ Минэнерго РФ № 796): электротехнический персонал подразделяется на следующие категории: административно-технический, оперативный, оперативно-ремонтный, ремонтный, оперативно-диспетчерский. Категории «административно-ремонтный персонал» НЕ существует.",
+    explanation: "Есть административно-технический персонал и отдельно ремонтный, но «административно-ремонтного» не существует."
+  },
+  {
+    ticket: 5,
+    question: "Каким образом должна быть обеспечена защита от потенциала при работах на проводах, выполняемых с телескопической вышки?",
+    options: [
+      "Рабочая площадка вышки должна быть с помощью специальной штанги соединена с проводом линии гибким медным проводником сечением не менее 10 мм², а сама вышка заземлена",
+      "Рабочая площадка вышки должна быть с помощью специальной штанги соединена с проводом линии гибким медным проводником сечением не менее 12 мм², а сама вышка заземлена",
+      "Рабочая площадка вышки должна быть с помощью специальной штанги соединена с проводом линии гибким медным проводником сечением не менее 16 мм², а сама вышка заземлена",
+      "Рабочая площадка вышки должна быть с помощью специальной штанги соединена с проводом линии гибким медным проводником сечением не менее 20 мм², а сама вышка заземлена"
+    ],
+    correct: 1,
+    norm: "Пункт 38.37 Приказа Минтруда РФ № 903н: «При работе на проводах ВЛ в пролете пересечения с другой ВЛ, выполняемой с телескопической вышки (подъемника), рабочая площадка вышки должна быть с помощью специальной штанги соединена с проводом линии гибким медным проводником сечением не менее 10 мм², а сама вышка заземлена».",
+    explanation: "Соединение площадки с проводом уравнивает потенциалы. Минимальное сечение медного проводника — 10 мм²."
+  },
+  {
+    ticket: 5,
+    question: "Какие из перечисленных мероприятий необходимо учитывать при оформлении перечня работ, выполняемых в порядке текущей эксплуатации?",
+    options: [
+      "Только условия безопасности и возможности единоличного выполнения конкретных работ",
+      "Только квалификацию персонала",
+      "Только степень важности электроустановки в целом или ее отдельных элементов в технологическом процессе",
+      "Необходимо учитывать все перечисленные мероприятия"
+    ],
+    correct: 4,
+    norm: "Правила по охране труда при эксплуатации электроустановок (Приказ Минтруда РФ № 903н): при оформлении перечня работ, выполняемых в порядке текущей эксплуатации, необходимо учитывать все перечисленные факторы: условия безопасности, квалификацию персонала и степень важности электроустановки.",
+    explanation: "Все три фактора важны для безопасной организации работ."
+  },
+  {
+    ticket: 5,
+    question: "Кому разрешается работать единолично в электроустановках напряжением до 1000 В, расположенных в помещениях, кроме особо опасных и в особо неблагоприятных условиях в отношении поражения людей электрическим током?",
+    options: [
+      "Работнику, имеющему IV группу по электробезопасности",
+      "Работнику, имеющему III группу по электробезопасности и право быть производителем работ",
+      "Работнику, имеющему III группу по электробезопасности",
+      "Работать единолично не разрешается"
+    ],
+    correct: 2,
+    norm: "Пункт 3.4 Приказа Минтруда РФ № 903н: единолично работать в электроустановках до 1000 В может работник из числа оперативного персонала, имеющий группу по электробезопасности не ниже III и право быть производителем работ.",
+    explanation: "Для единоличной работы нужна не просто III группа, но и специальное право — быть производителем работ."
+  },
+  {
+    ticket: 5,
+    question: "Каким способом может быть передано разрешение на продление наряда-допуска?",
+    options: [
+      "Только по телефону дежурному диспетчеру с записью в оперативном журнале",
+      "Только с нарочным допускающему с последующей записью в строке наряда-допуска «Отдельные указания»",
+      "Только по радио производителю работ с последующей росписью в таблице наряда-допуска «Разрешение на подготовку рабочих мест и на допуск к выполнению работ»",
+      "По телефону, радио или с нарочным допускающему, ответственному руководителю работ, производителю работ. В этом случае допускающий, ответственный руководитель работ, производитель работ за своей подписью указывает в наряде фамилию и инициалы работника, продлившего наряд-допуск"
+    ],
+    correct: 4,
+    norm: "Пункт 4.3 Приказа Минтруда РФ № 903н: «Указания о согласовании работ разрешается передавать по телефону, радио или с нарочным... В этом случае допускающий, ответственный руководитель работ, производитель работ за своей подписью указывает в наряде фамилию и инициалы работника, продлившего наряд-допуск».",
+    explanation: "Правила допускают несколько способов передачи. Главное — чтобы ответственные лица зафиксировали это подписью в наряде."
+  }
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+
+// Обработка Enter в поле ввода
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('answer-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      if (!answered) checkAnswer();
+      else nextQuestion();
+    }
+  });
+});
+</script>
+</body>
+</html>
